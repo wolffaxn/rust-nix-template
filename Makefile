@@ -28,7 +28,7 @@ docker-build:
 .PHONY: run
 run: docker-run
 
-PHONY: docker-run
+.PHONY: docker-run
 docker-run:
 	# run docker image
 	docker run \
