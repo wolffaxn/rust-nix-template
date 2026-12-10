@@ -4,7 +4,10 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     flake-utils.url = "github:numtide/flake-utils";
-    naersk.url = "github:nix-community/naersk";
+    naersk = {
+      url = "github:nix-community/naersk";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, flake-utils, naersk }:
@@ -15,15 +18,21 @@
         };
         naerskLib = pkgs.callPackage naersk {};
       in
-      rec {
+      {
         # for `nix build` & `nix run`
-        defaultPackage = naerskLib.buildPackage {
+        packages.default = naerskLib.buildPackage {
           src = ./.;
         };
 
         # for `nix develop`
-        devShell = pkgs.mkShell {
-          nativeBuildInputs = with pkgs; [ cargo rustc ];
+        devShells.default = pkgs.mkShell {
+          packages = with pkgs; [
+            cargo
+            rustc
+            rustfmt
+            clippy
+            rust-analyzer
+          ];
         };
       }
     );
